@@ -13,7 +13,6 @@
 #include <utility>
 #include <vector>
 
-
 namespace {
 constexpr int w_number = 3;
 constexpr int w_name = 31;
@@ -34,9 +33,9 @@ void StudentsUI::run() {
     render_list();
     render_menu();
 
-    std::cout << "Enter an action (1-4): ";
+    std::cout << "Enter an action (1-5): ";
     int action = 0;
-    if (!(std::cin >> action) || action < 1 || action > 4) {
+    if (!(std::cin >> action) || action < 1 || action > 5) {
       std::cin.clear();
       std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
       continue;
@@ -96,11 +95,25 @@ void StudentsUI::render_list() {
 }
 
 void StudentsUI::render_menu() {
+  std::string current_sort;
+  switch (list_.get_sort_type()) {
+  case StudentsList::SortType::ByName:
+    current_sort = "By name";
+    break;
+  case StudentsList::SortType::ByNameReverse:
+    current_sort = "By name(reverse)";
+    break;
+  case StudentsList::SortType::ByAvgGrade:
+    current_sort = "By average grade";
+    break;
+  }
+
   std::cout << '\n'
             << "1. Add student\n"
-            << "2. Delete student\n"
+            << "2. Delete student\n\n"
             << "3. Previous page\n"
-            << "4. Next page\n";
+            << "4. Next page\n\n"
+            << "5. Change sort [" << current_sort << "]\n";
 }
 
 void StudentsUI::handle_action(int action) {
@@ -119,6 +132,9 @@ void StudentsUI::handle_action(int action) {
     break;
   case 4:
     on_next();
+    break;
+  case 5:
+    on_change_sort();
     break;
   default:
     break;
@@ -190,6 +206,8 @@ void StudentsUI::on_delete() {
   }
 
   list_.remove_student_by_id(id);
+  // TODO: перерасчет номера страницы (если после удаления на текущей последней
+  // странице не осталось элементов)
 }
 
 void StudentsUI::on_next() {
@@ -202,4 +220,21 @@ void StudentsUI::on_previous() {
   if (current_page_ > 0) {
     current_page_--;
   }
+}
+
+void StudentsUI::on_change_sort() {
+  StudentsList::SortType next_sort;
+  switch (list_.get_sort_type()) {
+  case StudentsList::SortType::ByName:
+    next_sort = StudentsList::SortType::ByNameReverse;
+    break;
+  case StudentsList::SortType::ByNameReverse:
+    next_sort = StudentsList::SortType::ByAvgGrade;
+    break;
+  case StudentsList::SortType::ByAvgGrade:
+    next_sort = StudentsList::SortType::ByName;
+    break;
+  }
+
+  list_.set_sort_type(next_sort);
 }

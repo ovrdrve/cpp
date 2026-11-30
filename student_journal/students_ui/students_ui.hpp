@@ -21,6 +21,7 @@ private:
   void on_delete();
   void on_next();
   void on_previous();
+  void on_change_sort();
 };
 
 #endif
