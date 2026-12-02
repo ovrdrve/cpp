@@ -1,6 +1,6 @@
 #include "./student.hpp"
 #include <algorithm>
-#include <cstddef>
+#include <numeric>
 #include <stdexcept>
 #include <vector>
 
@@ -13,11 +13,8 @@ Student::Student(std::string name, std::vector<int> grades)
 }
 
 float Student::get_average_grade() const {
-  float avg = 0;
-  for (size_t i = 0; i < grades_.size(); i++) {
-    avg += grades_[i];
-  }
-  return avg / grades_.size();
+  int sum = std::accumulate(grades_.begin(), grades_.end(), 0);
+  return static_cast<float>(sum) / grades_.size();
 }
 
 int Student::get_bad_grades_count() const {
