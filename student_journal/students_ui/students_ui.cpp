@@ -152,44 +152,48 @@ void StudentsUI::on_add() {
     std::cout << "Enter name:\n";
     std::getline(std::cin, name);
 
-    if (name.empty()) {
-      std::cout << "Error: empty name\n";
+    if (!Student::is_valid_name(name)) {
+      std::cerr << "Error: empty name or too long (max 30 symbols)\n";
     } else {
       break;
     }
   }
 
   while (true) {
-    std::cout << "Enter grades (2-5) separated by space\n";
+    std::cerr << "Enter grades (2-5) separated by space\n";
     std::string line;
     std::getline(std::cin, line);
 
     std::istringstream iss(line);
     std::vector<int> input_grades;
     std::string token;
-    bool isValid = true;
+    bool is_input_valid = true;
 
     while (iss >> token) {
-      if (token.length() == 1 && token[0] > '1' && token[0] < '6') {
+      if (token.length() == 1) {
         int grade = token[0] - '0';
         input_grades.push_back(grade);
       } else {
-        isValid = false;
+        is_input_valid = false;
         break;
       }
     }
 
-    if (isValid && !input_grades.empty()) {
+    if (is_input_valid && Student::is_valid_grades(input_grades)) {
       grades = std::move(input_grades);
       break;
     } else {
-      std::cout << "Error: invalid format\n";
+      std::cerr << "Error: invalid grades format\n";
       input_grades.clear();
     }
   }
 
-  Student student(name, grades);
-  list_.add_student(student);
+  try {
+    Student student(name, grades);
+    list_.add_student(student);
+  } catch (const std::exception &err) {
+    std::cerr << err.what();
+  }
 }
 
 void StudentsUI::on_delete() {

@@ -8,6 +8,9 @@ class Student {
 public:
   Student(std::string name, std::vector<int> grades);
 
+  static bool is_valid_name(std::string name);
+  static bool is_valid_grades(std::vector<int> grades);
+
   float get_average_grade() const;
   int get_bad_grades_count() const;
   int get_max_grade() const;
