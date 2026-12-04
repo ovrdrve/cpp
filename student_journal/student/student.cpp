@@ -10,17 +10,14 @@ bool Student::is_valid_name(std::string name) {
   return !name.empty() && !(name.size() > 30);
 }
 
-bool Student::is_valid_grades(std::vector<int> grades) {
-  bool is_valid_grades =
-      std::all_of(grades.begin(), grades.end(),
-                  [](int grade) { return grade > 1 && grade < 6; });
-
-  return !grades.empty() && is_valid_grades;
-}
+bool Student::is_valid_grade(int grade) { return grade > 1 && grade < 6; }
 
 Student::Student(std::string name, std::vector<int> grades)
     : name_(std::move(name)), grades_(std::move(grades)) {
-  if (is_valid_name(name) && is_valid_grades(grades)) {
+  bool is_valid_grades =
+      std::all_of(grades_.begin(), grades_.end(), is_valid_grade);
+
+  if (is_valid_name(name_) && is_valid_grades) {
     id_ = next_id;
     next_id++;
   } else {

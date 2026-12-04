@@ -10,7 +10,6 @@
 #include <ostream>
 #include <sstream>
 #include <string>
-#include <utility>
 #include <vector>
 
 namespace {
@@ -165,26 +164,24 @@ void StudentsUI::on_add() {
     std::getline(std::cin, line);
 
     std::istringstream iss(line);
-    std::vector<int> input_grades;
     std::string token;
     bool is_input_valid = true;
 
     while (iss >> token) {
-      if (token.length() == 1) {
+      if (token.length() == 1 && Student::is_valid_grade(token[0] - '0')) {
         int grade = token[0] - '0';
-        input_grades.push_back(grade);
+        grades.push_back(grade);
       } else {
         is_input_valid = false;
         break;
       }
     }
 
-    if (is_input_valid && Student::is_valid_grades(input_grades)) {
-      grades = std::move(input_grades);
+    if (is_input_valid) {
       break;
     } else {
       std::cerr << "Error: invalid grades format\n";
-      input_grades.clear();
+      grades.clear();
     }
   }
 
