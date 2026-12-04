@@ -2,6 +2,7 @@
 #include "../student/student.hpp"
 #include <algorithm>
 #include <functional>
+#include <vector>
 
 StudentsList::StudentsList(std::vector<Student> students)
     : students_(std::move(students)) {
@@ -21,18 +22,31 @@ void StudentsList::add_student(Student &student) {
 }
 
 void StudentsList::remove_student_by_id(int target_id) {
-  std::vector<Student>::iterator it = std::find_if(
-      students_.begin(), students_.end(),
-      [target_id](Student &student) { return target_id == student.get_id(); });
+  execute_for_student(target_id, [this](std::vector<Student>::iterator it) {
+    this->students_.erase(it);
+  });
+}
 
-  if (it != students_.end()) {
-    students_.erase(it);
-  }
+void StudentsList::add_grade_by_id(int grade, int target_id) {
+  execute_for_student(target_id, [grade](std::vector<Student>::iterator it) {
+    it->add_grade(grade);
+  });
 }
 
 void StudentsList::set_sort_type(StudentsList::SortType sort_type) {
   sort_type_ = sort_type;
   sort_list();
+}
+
+void StudentsList::execute_for_student(
+    int id, std::function<void(std::vector<Student>::iterator)> callback) {
+  std::vector<Student>::iterator it =
+      std::find_if(students_.begin(), students_.end(),
+                   [id](Student &student) { return id == student.get_id(); });
+
+  if (it != students_.end()) {
+    callback(it);
+  }
 }
 
 std::function<bool(const Student &a, const Student &b)>

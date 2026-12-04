@@ -61,6 +61,8 @@ const std::string &Student::get_name() const { return name_; }
 
 const std::vector<int> &Student::get_grades() const { return grades_; }
 
-// void Student::set_grades(std::vector<int> new_grades) {
-//   grades_ = std::move(new_grades);
-// }
+void Student::add_grade(int grade) {
+  if (is_valid_grade(grade)) {
+    grades_.push_back(grade);
+  }
+}

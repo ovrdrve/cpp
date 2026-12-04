@@ -17,7 +17,9 @@ private:
   void render_list();
   void render_menu();
   void handle_action(int action);
+  int read_id();
   void on_add();
+  void on_add_grade();
   void on_delete();
   void on_next();
   void on_previous();

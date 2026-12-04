@@ -32,9 +32,9 @@ void StudentsUI::run() {
     render_list();
     render_menu();
 
-    std::cout << "Enter an action (1-5): ";
+    std::cout << "Enter an action (1-6): ";
     int action = 0;
-    if (!(std::cin >> action) || action < 1 || action > 5) {
+    if (!(std::cin >> action) || action < 1 || action > 6) {
       std::cin.clear();
       std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
       continue;
@@ -109,10 +109,11 @@ void StudentsUI::render_menu() {
 
   std::cout << '\n'
             << "1. Add student\n"
-            << "2. Delete student\n\n"
-            << "3. Previous page\n"
-            << "4. Next page\n\n"
-            << "5. Change sort [" << current_sort << "]\n";
+            << "2. Add student's grade\n"
+            << "3. Delete student\n\n"
+            << "4. Previous page\n"
+            << "5. Next page\n\n"
+            << "6. Change sort [" << current_sort << "]\n";
 }
 
 void StudentsUI::handle_action(int action) {
@@ -124,20 +125,38 @@ void StudentsUI::handle_action(int action) {
     on_add();
     break;
   case 2:
-    on_delete();
+    on_add_grade();
     break;
   case 3:
-    on_previous();
+    on_delete();
     break;
   case 4:
-    on_next();
+    on_previous();
     break;
   case 5:
+    on_next();
+    break;
+  case 6:
     on_change_sort();
     break;
   default:
     break;
   }
+}
+
+int StudentsUI::read_id() {
+  std::cout << "Enter student's ID:\n";
+  int id = 0;
+  while (true) {
+    if (!(std::cin >> id) || id < 1) {
+      std::cin.clear();
+      std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+      continue;
+    } else {
+      break;
+    }
+  }
+  return id;
 }
 
 void StudentsUI::on_add() {
@@ -159,7 +178,7 @@ void StudentsUI::on_add() {
   }
 
   while (true) {
-    std::cerr << "Enter grades (2-5) separated by space\n";
+    std::cout << "Enter grades (2-5) separated by space\n";
     std::string line;
     std::getline(std::cin, line);
 
@@ -193,11 +212,13 @@ void StudentsUI::on_add() {
   }
 }
 
-void StudentsUI::on_delete() {
-  std::cout << "Enter student's ID to delete:\n";
-  int id = 0;
+void StudentsUI::on_add_grade() {
+  int id = read_id();
+  int grade = 0;
+
+  std::cout << "Enter student's grade:\n";
   while (true) {
-    if (!(std::cin >> id) || id < 1) {
+    if (!(std::cin >> grade) || !Student::is_valid_grade(grade)) {
       std::cin.clear();
       std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
       continue;
@@ -205,6 +226,12 @@ void StudentsUI::on_delete() {
       break;
     }
   }
+
+  list_.add_grade_by_id(grade, id);
+}
+
+void StudentsUI::on_delete() {
+  int id = read_id();
 
   list_.remove_student_by_id(id);
   // TODO: перерасчет номера страницы (если после удаления на текущей последней
