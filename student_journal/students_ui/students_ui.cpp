@@ -69,7 +69,7 @@ void StudentsUI::render_list() {
   // Таблица
   if (!list_.get_list().empty()) {
     const auto &list = list_.get_list();
-    int start_i = current_page_ * students_per_page_;
+    int start_i = current_page_index_ * students_per_page_;
     int end_i =
         std::min(static_cast<int>(list.size()), start_i + students_per_page_);
 
@@ -181,6 +181,11 @@ std::string StudentsUI::read_name() {
   return name;
 }
 
+int StudentsUI::get_max_page_index() const {
+  int end_index = std::max(static_cast<int>(list_.get_list().size() - 1), 0);
+  return end_index / students_per_page_;
+}
+
 void StudentsUI::on_add() {
   std::string name = read_name();
   std::vector<int> grades;
@@ -242,19 +247,21 @@ void StudentsUI::on_delete() {
   int id = read_id();
 
   list_.remove_student_by_id(id);
-  // TODO: перерасчет номера страницы (если после удаления на текущей последней
-  // странице не осталось элементов)
+  
+  if (current_page_index_ > get_max_page_index()) {
+    current_page_index_ = get_max_page_index();
+  }
 }
 
 void StudentsUI::on_next() {
-  if (list_.get_list().size() > (current_page_ + 1) * students_per_page_) {
-    current_page_++;
+  if (current_page_index_ < get_max_page_index()) {
+    current_page_index_++;
   }
 }
 
 void StudentsUI::on_previous() {
-  if (current_page_ > 0) {
-    current_page_--;
+  if (current_page_index_ > 0) {
+    current_page_index_--;
   }
 }
 
@@ -295,6 +302,6 @@ void StudentsUI::on_find_student() {
 
   if (is_match_found) {
     int target_page = best_match_index / students_per_page_;
-    current_page_ = target_page;
+    current_page_index_ = target_page;
   }
 }

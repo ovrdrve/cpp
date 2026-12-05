@@ -12,7 +12,7 @@ public:
 
 private:
   StudentsList &list_;
-  int current_page_ = 0;
+  int current_page_index_ = 0;
   int students_per_page_ = 5;
 
   void render_list();
@@ -20,6 +20,7 @@ private:
   void handle_action(int action);
   int read_id();
   std::string read_name();
+  int get_max_page_index() const;
   void on_add();
   void on_add_grade();
   void on_delete();
