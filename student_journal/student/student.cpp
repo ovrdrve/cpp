@@ -6,7 +6,7 @@
 
 int Student::next_id = 1;
 
-bool Student::is_valid_name(std::string name) {
+bool Student::is_valid_name(const std::string &name) {
   return !name.empty() && !(name.size() > 30);
 }
 

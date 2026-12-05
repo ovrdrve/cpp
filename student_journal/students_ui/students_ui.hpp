@@ -2,6 +2,7 @@
 #define STUDENTS_UI_HPP
 
 #include "../students_list/students_list.hpp"
+#include <string>
 
 class StudentsUI {
 public:
@@ -18,12 +19,14 @@ private:
   void render_menu();
   void handle_action(int action);
   int read_id();
+  std::string read_name();
   void on_add();
   void on_add_grade();
   void on_delete();
   void on_next();
   void on_previous();
   void on_change_sort();
+  void on_find_student();
 };
 
 #endif

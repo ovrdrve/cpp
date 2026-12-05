@@ -2,6 +2,7 @@
 #include "../student/student.hpp"
 #include "../students_list/students_list.hpp"
 #include <algorithm>
+#include <cstddef>
 #include <cstdlib>
 #include <iomanip>
 #include <ios>
@@ -32,9 +33,9 @@ void StudentsUI::run() {
     render_list();
     render_menu();
 
-    std::cout << "Enter an action (1-6): ";
+    std::cout << "Enter an action (1-7): ";
     int action = 0;
-    if (!(std::cin >> action) || action < 1 || action > 6) {
+    if (!(std::cin >> action) || action < 1 || action > 7) {
       std::cin.clear();
       std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
       continue;
@@ -113,7 +114,8 @@ void StudentsUI::render_menu() {
             << "3. Delete student\n\n"
             << "4. Previous page\n"
             << "5. Next page\n\n"
-            << "6. Change sort [" << current_sort << "]\n";
+            << "6. Change sort [" << current_sort << "]\n"
+            << "7. Find student\n";
 }
 
 void StudentsUI::handle_action(int action) {
@@ -139,6 +141,8 @@ void StudentsUI::handle_action(int action) {
   case 6:
     on_change_sort();
     break;
+  case 7:
+    on_find_student();
   default:
     break;
   }
@@ -149,6 +153,7 @@ int StudentsUI::read_id() {
   int id = 0;
   while (true) {
     if (!(std::cin >> id) || id < 1) {
+      std::cerr << "Error: nvalid ID\n";
       std::cin.clear();
       std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
       continue;
@@ -159,23 +164,26 @@ int StudentsUI::read_id() {
   return id;
 }
 
-void StudentsUI::on_add() {
+std::string StudentsUI::read_name() {
   // очистка после предыдущего cin перед getline
   std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 
+  std::cout << "Enter name:\n";
   std::string name;
-  std::vector<int> grades;
-
   while (true) {
-    std::cout << "Enter name:\n";
     std::getline(std::cin, name);
-
     if (!Student::is_valid_name(name)) {
       std::cerr << "Error: empty name or too long (max 30 symbols)\n";
     } else {
       break;
     }
   }
+  return name;
+}
+
+void StudentsUI::on_add() {
+  std::string name = read_name();
+  std::vector<int> grades;
 
   while (true) {
     std::cout << "Enter grades (2-5) separated by space\n";
@@ -265,4 +273,28 @@ void StudentsUI::on_change_sort() {
   }
 
   list_.set_sort_type(next_sort);
+}
+
+void StudentsUI::on_find_student() {
+  std::string target_name = read_name();
+  size_t best_match_index = 0;
+  bool is_match_found = false;
+
+  for (size_t i = 0; i < list_.get_list().size(); ++i) {
+    if (list_.get_list()[i].get_name() == target_name) {
+      best_match_index = i;
+      is_match_found = true;
+      break;
+    } else if (list_.get_list()[i].get_name().find(target_name) !=
+                   std::string::npos &&
+               !is_match_found) {
+      best_match_index = i;
+      is_match_found = true;
+    }
+  }
+
+  if (is_match_found) {
+    int target_page = best_match_index / students_per_page_;
+    current_page_ = target_page;
+  }
 }
