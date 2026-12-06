@@ -27,6 +27,7 @@ private:
   void on_next();
   void on_previous();
   void on_change_sort();
+  void on_change_filter();
   void on_find_student();
 };
 

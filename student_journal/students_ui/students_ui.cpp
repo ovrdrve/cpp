@@ -33,9 +33,9 @@ void StudentsUI::run() {
     render_list();
     render_menu();
 
-    std::cout << "Enter an action (1-7): ";
+    std::cout << "Enter an action (1-8): ";
     int action = 0;
-    if (!(std::cin >> action) || action < 1 || action > 7) {
+    if (!(std::cin >> action) || action < 1 || action > 8) {
       std::cin.clear();
       std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
       continue;
@@ -96,6 +96,8 @@ void StudentsUI::render_list() {
 
 void StudentsUI::render_menu() {
   std::string current_sort;
+  std::string current_filter;
+
   switch (list_.get_sort_type()) {
   case StudentsList::SortType::ByName:
     current_sort = "By name";
@@ -108,6 +110,18 @@ void StudentsUI::render_menu() {
     break;
   }
 
+  switch (list_.get_filter_type()) {
+  case StudentsList::FilterType::None:
+    current_filter = "All";
+    break;
+  case StudentsList::FilterType::RetakesOnly:
+    current_filter = "With retakes";
+    break;
+  case StudentsList::FilterType::WithoutRetakes:
+    current_filter = "Without retakes";
+    break;
+  }
+
   std::cout << '\n'
             << "1. Add student\n"
             << "2. Add student's grade\n"
@@ -115,7 +129,8 @@ void StudentsUI::render_menu() {
             << "4. Previous page\n"
             << "5. Next page\n\n"
             << "6. Change sort [" << current_sort << "]\n"
-            << "7. Find student\n";
+            << "7. Change visibility [" << current_filter << "]\n\n"
+            << "8. Find student\n";
 }
 
 void StudentsUI::handle_action(int action) {
@@ -142,6 +157,9 @@ void StudentsUI::handle_action(int action) {
     on_change_sort();
     break;
   case 7:
+    on_change_filter();
+    break;
+  case 8:
     on_find_student();
   default:
     break;
@@ -247,7 +265,7 @@ void StudentsUI::on_delete() {
   int id = read_id();
 
   list_.remove_student_by_id(id);
-  
+
   if (current_page_index_ > get_max_page_index()) {
     current_page_index_ = get_max_page_index();
   }
@@ -280,6 +298,28 @@ void StudentsUI::on_change_sort() {
   }
 
   list_.set_sort_type(next_sort);
+}
+
+void StudentsUI::on_change_filter() {
+  StudentsList::FilterType next_filter;
+
+  switch (list_.get_filter_type()) {
+  case StudentsList::FilterType::None:
+    next_filter = StudentsList::FilterType::RetakesOnly;
+    break;
+  case StudentsList::StudentsList::FilterType::RetakesOnly:
+    next_filter = StudentsList::StudentsList::FilterType::WithoutRetakes;
+    break;
+  case StudentsList::StudentsList::FilterType::WithoutRetakes:
+    next_filter = StudentsList::StudentsList::FilterType::None;
+    break;
+  }
+
+  list_.set_filter_type(next_filter);
+
+  if (current_page_index_ > get_max_page_index()) {
+    current_page_index_ = get_max_page_index();
+  }
 }
 
 void StudentsUI::on_find_student() {
